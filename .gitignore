@@ -1,0 +1,24 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# macOS / R
+.DS_Store
+.Rhistory
+
+# Large reference PDFs (keep locally, not in git)
+references/*.pdf
+
+# Not part of this project
+other_projects/
+
+# OSM downloads (re-created on first run)
+data/cache/
+references/*.txt
+
+# Third-party sources: kept locally, not published
+data/raw/*.kml
+data/raw/two-gallants.pdf

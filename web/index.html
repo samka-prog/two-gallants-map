@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Two Gallants: a walking map of Joyce's Dublin</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="map"></div>
+
+  <header class="top">
+    <h1>Two Gallants <span>· Dublin, an August Sunday evening, 1904</span></h1>
+    <nav id="chapters" aria-label="Chapters"></nav>
+  </header>
+
+  <button id="moon" class="moon" hidden aria-label="The moon">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="29" class="halo2"/>
+      <circle cx="32" cy="32" r="21" class="halo1"/>
+      <circle cx="32" cy="32" r="12" class="disc"/>
+      <ellipse cx="30" cy="34" rx="22" ry="7" class="veil"/>
+    </svg>
+  </button>
+
+  <details id="key" class="key">
+    <summary>Key</summary>
+    <div id="key-body"></div>
+  </details>
+
+  <section class="timebar" aria-label="Story time">
+    <button id="play" aria-label="Play the story">▶</button>
+    <div class="slider">
+      <input id="t" type="range" min="1" max="92" step="0.25" value="92" aria-label="Story paragraph">
+      <div id="ticks" class="ticks"></div>
+    </div>
+    <div id="now" class="now"></div>
+  </section>
+
+  <aside id="card" class="card" hidden aria-live="polite">
+    <button class="close" aria-label="Close">×</button>
+    <div id="card-body"></div>
+  </aside>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

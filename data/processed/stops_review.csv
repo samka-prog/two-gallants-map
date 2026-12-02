@@ -1,0 +1,41 @@
+sequence,place,text_paragraph,verdict,issues,proposed_fix
+1,Rutland Square (start),P2,OK,"Narrative frame: they come 'down the hill', i.e. north to south. Route from here to Trinity is not narrated. The Rotunda/College of Surgeons founding note needs a source.",Keep. Mark the Rutland Sq → Trinity stretch as unnarrated (route fan). Add a source for the history note.
+2,Dorset Street pub,P7,OK (status),"This is the narrator's backstory, not dialogue. 'Mentioned' is fine, but it differs from Corley's spoken memories.",Status → 'narrated past'. Precision: street (the pub is unnamed).
+3,Dame Street,P10,OK,Shares coordinates with rows 4 and 5. The 'only two references shared with A Little Cloud' claim needs checking (Capel Street also appears in A Little Cloud).,Keep the point. Verify or drop the A Little Cloud claim.
+4,Waterhouse's clock,P10,FIX,"Type is 'Street' but this is a landmark (Waterhouse & Co. jeweller's clock, Dame St). It uses the generic Dame Street point.","Type → landmark/building. Find its own position (Gunn & Hart / historical directory). Precision: building, certainty: to verify."
+5,The canal,P10,FIX,"Placed on Dame Street, but the canal (Grand Canal, by implication) is about 1 km south. The category 'Men's Leisure' is debatable.",Give it its own conjectural line/point on the Grand Canal (towards Baggot St Bridge). Certainty: conjectural.
+6,Baggot Street house (mentioned),P10,OK,Shares a point with row 30. The house number is never given.,Keep. Store as a street segment (first stretch of Lower Baggot St) with precision 'unknown house'.
+7,Donnybrook field,P10,OK,"District-level place. Also see the new row: the couple board the Donnybrook tram (P71), so their unseen hour is probably here.",Precision: district. Link to the new 'Donnybrook tram' row.
+8,Pim's,P12,FIX (description),Corley claims to *work* at Pim's (a big drapery on South Great George's St). He isn't describing a place of leisure. The category 'Men's Leisure' doesn't fit.,"Rewrite: 'Corley's lie about his job, to pass as a bit of class'. Category → deception/status (new) or Neutral."
+9,South Circular,P25,OK,A long road stored as one point.,"Precision: street (line), ghost marker only."
+10,Earl Street,P34,OK,"North Earl Street. 'On the turf' = prostitution, so the reading is right.",Keep.
+11,Trinity College railings + clock,P42,OK (+time),"Missing the time cue: Lenehan reads the clock, 'Twenty after'.",Add story_time = 'twenty after' (before the half-ten meeting).
+12,Nassau Street,P53,OK,"A street walked, stored as a point.",Precision: street segment (line).
+13,Kildare Street / harpist,P53,ADD,"The text places the harpist 'not far from the porch of the club' (the Kildare Street Club building, at the Nassau St corner). That building is missing. The tune 'Silent, O Moyle' isn't recorded.",Add the Kildare Street Club as a building. Add the tune to the notes.
+14,Stephen's Green (crossing),P54,CHECK,Almost the same point as the Shelbourne (16 m). The 'metaphor for corruption' note is an interpretation without a source.,Move to the Kildare St / Green North junction. Cite the source or soften the wording.
+15,Corner of Hume Street,P56,FIX (person),"Person says 'Corley and the Lady', but Corley AND Lenehan arrive and she is waiting. Lenehan later passes this corner again (P70).","Person → Corley, Lenehan, young woman."
+16,Corner of Merrion Street (named),P67,OK,"A future meeting point, named in dialogue. 'Half ten' is not recorded. Shares coordinates with rows 18 and 29.",Status → 'dialogue: future'. story_time = 'half ten'.
+17,Shelbourne Hotel,P71,FIX (description),"The analysis says 'Lenehan avoids its front'. That isn't in the text: he simply walks as far as the Shelbourne, halts and waits.",Remove the unsupported claim. The building footprint is needed.
+18,Merrion Square (following),P71,FIX (coords),"Uses the Merrion Street corner point, but Merrion Square is further north-east. The Donnybrook tram boarding (P71) is missing.",Line along one side of Merrion Square (conjectural: which side). Add a new row for the tram.
+19,Duke's Lawn railings,P72,OK,Leinster Lawn on Merrion Square West. 'Went back the way he had come' (P71) means his route reverses.,Keep.
+20,Grafton Street (1st time),P73,OK,"Downhill, northwards. This is followed by an unnarrated crossing to the north side.",Precision: street segment (line).
+21,Refreshment Bar,P73,FIX (coords),"Placed south of the river near George's St. The text puts it in the 'dark quiet street' after the left turn at the corner of Rutland Square (Great Britain St, now Parnell St). The analysis note already says so.","Move to Great Britain/Parnell St, west of the Rutland Sq corner. Precision: street segment, certainty: inferred."
+22,Capel Street,P79,OK,"The crossing of the river to City Hall (via Grattan Bridge, by implication) is unnarrated.",Mark Capel St → City Hall as unnarrated.
+23,City Hall,P79,OK,,Building footprint needed.
+24,Corner of George's Street,P79,OK,,Keep.
+25,Westmoreland Street (Mac),P79,OK,Shares a point with row 26.,"Keep, ghost marker."
+26,Egan's,P79,FIX (coords),Uses the Westmoreland Street point. 'A pub off Sackville Street' is unverified. Egan's is mentioned twice (Mac; Holohan stood drinks).,"Location unknown → look up in Gunn & Hart. Until then, no point (text-only ghost)."
+27,City Markets,P80,OK (+time),"Missing: 'a quarter to ten' and 'went up George's Street' (the KML has a separate George's Street point, unused).",story_time = 'quarter to ten'. Add the George's St walking row from the KML.
+28,College of Surgeons clock,P80,FIX (coords),Point is about 150 m too far west. The College faces St Stephen's Green West. Missing: 'on the stroke of ten'. Joyce also routes Lenehan up Grafton St a 2nd time before this.,Move to the façade on Stephen's Green West. story_time = 'ten'. Add a row for the 2nd Grafton Street.
+29,Corner of Merrion Street (waiting),P80,CHECK,Shares a point with rows 16 and 18. The corner itself (Merrion Row × Merrion St Upper × Baggot St) needs exact placement. The lamp and 'the far corner of the square' (P81) are details to keep.,Verify the junction position. Note the lamp.
+30,Baggot Street house (climax),P83,"FIX (person, wording)","Lenehan is also here, following on the other footpath. 'Theft' and 'receives payment' are stated as fact, but Joyce leaves the coin's origin implicit. 'Part of the Donnybrook tram route' is unverified.","Person → Corley, young woman (+ Lenehan watching). Reword to 'implied'. Remove the tram claim unless sourced."
+31,Corner of Ely Place,P90 + P92,SPLIT,"Two moments: they reach the corner (P90), and Corley swerves left up Ely Place and reveals the coin under 'the first lamp' (P92). The current point is ~100 m into Ely Place, which matches the lamp, not the corner.","Split into 31a corner (Merrion Row × Ely Place) and 31b first lamp in Ely Place, where the coin is revealed."
+NEW,Kildare Street Club (porch),P53,ADD,Building named via 'the club'. The harpist plays near its porch.,"Building, precision: building."
+NEW,Donnybrook tram (couple board),P71,ADD,Lenehan watches them climb the stairs of the Donnybrook tram. Their hour away is unseen.,Conjectural point near Merrion Sq + inferred off-map journey to Donnybrook.
+NEW,Round Stephen's Green,P73,ADD,'Walked listlessly round Stephen's Green'.,"Line, precision: street."
+NEW,Corner of Rutland Square (return),P73,ADD,Lenehan returns alone to the story's start: the main circle.,Point at the square's SE corner (Sackville St / Great Britain St). Certainty: stated.
+NEW,Unnarrated: Grafton St → Rutland Sq,P73,ADD,Joyce skips the crossing of the river and the walk north.,Route fan.
+NEW,George's Street (walking up),P80,ADD,"Already in the KML (-6.26446, 53.343199), missing from the CSV.",Copy from KML.
+NEW,Grafton Street (2nd time),P80,ADD,"'walked on into Grafton Street', crowds thinning, goodnights.",Line.
+NEW,North side of the Green,P80,ADD,'set off briskly along the northern side of the Green'.,Line.
+NEW,Corley walks towards Stephen's Green,P83,ADD,After the house: Corley walks off and Lenehan runs after him across the road.,Line along Baggot St → Merrion Row.

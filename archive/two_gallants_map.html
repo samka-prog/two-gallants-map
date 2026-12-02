@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>James Joyce's "Two Gallants" - Interactive Map</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --sidebar-bg: rgba(15, 23, 42, 0.75);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --accent-color: #e2b865;
+            --accent-glow: rgba(226, 184, 101, 0.3);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --font-display: 'Cinzel', serif;
+            --font-body: 'Outfit', sans-serif;
+            --font-quote: 'Lora', serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Sidebar Styling */
+        #sidebar {
+            width: 400px;
+            background: var(--sidebar-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            z-index: 1000;
+            box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .sidebar-header {
+            padding: 30px 24px 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-header h1 {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            text-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .sidebar-header p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .location-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 16px;
+        }
+
+        .location-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .location-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        .location-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .location-card:hover {
+            background: rgba(226, 184, 101, 0.05);
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .location-card.active {
+            background: rgba(226, 184, 101, 0.08);
+            border-color: var(--accent-color);
+            box-shadow: 0 0 12px var(--accent-glow);
+        }
+
+        .location-card h3 {
+            font-family: var(--font-body);
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 6px;
+            transition: color 0.3s;
+        }
+
+        .location-card:hover h3, .location-card.active h3 {
+            color: var(--accent-color);
+        }
+
+        .location-card .desc-preview {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.4;
+        }
+
+        /* Map Styling */
+        #map-container {
+            flex: 1;
+            position: relative;
+            height: 100%;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Custom Popup Styling */
+        .leaflet-popup-content-wrapper {
+            background: var(--sidebar-bg) !important;
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary) !important;
+            border-radius: 12px !important;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
+            padding: 6px;
+        }
+
+        .leaflet-popup-tip {
+            background: rgba(15, 23, 42, 0.95) !important;
+        }
+
+        .popup-title {
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: var(--accent-color) !important;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 6px;
+            margin-bottom: 10px;
+        }
+
+        .popup-desc {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: #e2e8f0;
+            max-height: 250px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        
+        .popup-desc::-webkit-scrollbar {
+            width: 4px;
+        }
+        .popup-desc::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.2);
+            border-radius: 2px;
+        }
+
+        .popup-meta {
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-style: italic;
+            border-top: 1px dashed rgba(255,255,255,0.1);
+            padding-top: 6px;
+        }
+
+        /* Route legend badge */
+        .route-badge {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: var(--sidebar-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            padding: 10px 16px;
+            border-radius: 20px;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        .route-color-line {
+            width: 30px;
+            height: 4px;
+            background: #e2b865;
+            border-radius: 2px;
+            box-shadow: 0 0 8px var(--accent-color);
+        }
+
+        .route-badge span {
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="sidebar">
+        <div class="sidebar-header">
+            <h1>Two Gallants</h1>
+            <p>A spatial journey through James Joyce's Dubliners, tracing the evening wanderings of Lenehan and Corley.</p>
+        </div>
+        <div class="location-list" id="location-list">
+            <!-- Cards will be populated here by JavaScript -->
+        </div>
+    </div>
+
+    <div id="map-container">
+        <div id="map"></div>
+        <div class="route-badge">
+            <div class="route-color-line"></div>
+            <span>"Two Gallants" Wandering Route</span>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <script>
+        // Data injected from Python
+        const markersData = [
+  {
+    "name": "Rutland Square",
+    "description": "story: \"Two Gallants\"<br>description: [where the story starts; where Lenehan returns as he walks alone]<br>source: \"Two young men came down the hill of Rutland Square. One of them was just bringing a long monologue to a close. The other, who walked on the verge of the path and was at times obliged to step on to the road, owing to his companion's rudeness, wore an amused listening face\" (49).<br><br>\"He turned to the left when he came to the corner of Rutland Square and felt more at ease in the dark quiet street, the sombre look of which suited his mood\" (56-57).\u00a0<br>analysis: Read more: http://mappingdubliners.org/rutland-square/",
+    "lat": 53.352697,
+    "lon": -6.262904
+  },
+  {
+    "name": "Dorset Street",
+    "description": "story: \"Two Gallants\"<br>description: [where Lenehan has been talking all day before walking with Corley]<br>source: \"His tongue was tired for he had been talking all the afternoon in a public-house in Dorset Street\" (50).<br>analysis: ",
+    "lat": 53.356174,
+    "lon": -6.265104
+  },
+  {
+    "name": "Dame Street",
+    "description": "story: \"Two Gallants\"<br>description: [where Corley picked up his girl]<br>source: \"--One night, man, he said, I was going along Dame Street and I spotted a fine tart under Waterhouse's clock and said good- night, you know. So we went for a walk round by the canal and she told me she was a slavey in a house in Baggot Street\" (50).<br>analysis: Read more: http://mappingdubliners.org/dame-street/",
+    "lat": 53.344185,
+    "lon": -6.263527
+  },
+  {
+    "name": "Baggot Street",
+    "description": "story: \"Two Gallants\"<br>description: [where Corley's girl is a \"slavey\"; where Lenehan sees the couple later]<br>source: \"--One night, man, he said, I was going along Dame Street and I spotted a fine tart under Waterhouse's clock and said good- night, you know. So we went for a walk round by the canal and she told me she was a slavey in a house in Baggot Street\" (50).<br><br>\"They turned down Baggot Street and he followed them at once, taking the other footpath\" (59).<br>analysis: ",
+    "lat": 53.337991,
+    "lon": -6.253025
+  },
+  {
+    "name": "Donnybrook",
+    "description": "story: \"Two Gallants\"<br>description: [where Corley takes his girl one day; possibly where the two are going when they break off from Lenehan]<br>source: \"I put my arm round her and squeezed her a bit that night. Then next Sunday, man, I met her by appointment. We went out to Donnybrook and I brought her into a field there\" (50-51).<br><br>\"He kept the pair in view until he had seen them climbing the stairs of the Donnybrook tram; then he turned about and went back the way he had come\" (56).<br>analysis: Read more: http://mappingdubliners.org/donnybrook/",
+    "lat": 53.3217,
+    "lon": -6.23594
+  },
+  {
+    "name": "Pim's",
+    "description": "story: \"Two Gallants\"<br>description: [where Corley claims to have worked]<br>source: \"--Maybe she thinks you'll marry her, said Lenehan.<br><br>--I told her I was out of a job, said Corley. i told her I was in Pim's. She doesn't know my name. i was too hairy to tell her that. But she thinks I'm a bit of class, you know\" (51).<br>analysis: Read more: http://mappingdubliners.org/the-stores/",
+    "lat": 53.341334,
+    "lon": -6.265662
+  },
+  {
+    "name": "South Circular",
+    "description": "story: \"Two Gallants\"<br>description: [one place where Corley used to pick up girls]<br>source: \"First I used to go with girls, you know,\" said Corley, unbosoming; \"girls off the South Circular\" (52).<br>analysis: Read more: http://mappingdubliners.org/south-circular-road/",
+    "lat": 53.33502,
+    "lon": -6.293612
+  },
+  {
+    "name": "Earl Street",
+    "description": "story: \"Two Gallants\"<br>description: [where Corley saw one of his girls in a car]<br><br>source: \"-She's on the turf now. I saw her driving down Earl Street one night with two fellows with her on a car\" (53).<br>analysis: Read more: http://mappingdubliners.org/earl-street/",
+    "lat": 53.350046,
+    "lon": -6.258763
+  },
+  {
+    "name": "Trinity College",
+    "description": "story: \"Two Gallants\"<br>description: [where Corley and Lenehan are toward the beginning of the story]<br>source: \"As they passed along the railings of Trinity College, Lenehan skipped out into the road and peered up at the clock\" (53).<br>analysis: Read more: http://mappingdubliners.org/trinity-college/",
+    "lat": 53.34447,
+    "lon": -6.258795
+  },
+  {
+    "name": "Nassau Street",
+    "description": "story: \"Two Gallants\"<br>description: [where the men walk, talking about women]<br>source: \"They walked along Nassau Street and then turned into Kildare Street. Not far from the porch of the club a harpist stood in the roadway, playing to a little ring of listeners\" (54).<br>analysis: Read more: http://mappingdubliners.org/nassau-street/",
+    "lat": 53.342583,
+    "lon": -6.256338
+  },
+  {
+    "name": "Kildare Street",
+    "description": "story: \"Two Gallants\"<br>description: [where the men encounter the harpist]<br>source: \"They walked along Nassau Street and then turned into Kildare Street. Not far from the porch of the club a harpist stood in the roadway, playing to a little ring of listeners\" (54).<br>analysis: ",
+    "lat": 53.341866,
+    "lon": -6.254697
+  },
+  {
+    "name": "Stephen's Green",
+    "description": "story: \"Two Gallants\"<br>description: [where Lenehan and Corley cross the street; where Lenehan continues to walk once he is alone; the direction of which Corley walks to meet back up with Lenehan]<br>source: \"When they reached Stephen's Green they crossed the road. Here the noise of trams, the lights and the crowd released them from their silence\" (54).<br><br>\"He walked listlessly round Stephen's Green and then down Grafton Street\" (56).<br><br>\"He set off briskly along the northern side of the Green hurrying for fear Corley should return too soon\" (59).<br><br>\"The door closed on her and Corley began to walk swiftly towards Stephen's Green\" (60).<br>analysis: Read more: http://mappingdubliners.org/stephens-green/",
+    "lat": 53.338817,
+    "lon": -6.2568
+  },
+  {
+    "name": "Hume Street",
+    "description": "story: \"Two Gallants\"<br>description: [the corner near Stephen's Green where Lenehan and Corley spot Corley's girl standing; the street Lenehan walks down to get a closer look]<br><br>source: \"At the corner of Hume Street a young woman was standing. She wore a blue dress and a white sailor hat. She stood on the curbstone, swinging a sunshade in one hand\" (54).<br><br>\"Lenehan observed them for a few minutes. Then he walked rapidly along beside the chains at some distance and crossed the road obliquely. As he approached Hume Street corner he found the air heavily scented and his eyes made a swift anxious scrutiny of the young woman's appearance\" (55).<br>analysis: Read more: http://mappingdubliners.org/hume-street/",
+    "lat": 53.3379968,
+    "lon": -6.2557563
+  },
+  {
+    "name": "Merrion Street",
+    "description": "story: \"Two Gallants\"<br>description: [where Corley and Lenehan are going to meet; where Lenehan follows the couple; where Lenehan awaits their return]<br>source: \"--And after? Where will we meet?<br><br>--Half ten, answered Corley, bringing over his other leg.<br><br>--Where?<br><br>--Corner of Merrion Street. We'll be coming back.\" (55)<br><br>\"After waiting for a little time he saw them coming towards him and, when they turned to the right, he followed them, stepping lightly in his white shoes, down one side of Merrion Square\" (56).<br><br>\"When he reached the corner of Merrion Street he took his stand in the shadow of a lamp and brought out one of the cigarettes which he had reserved and lit it. He leaned against the lamp-post and kept his gaze fixed on the part from which he expected to see Corley and the young woman return\" (59).\u00a0<br>analysis: Read more: http://mappingdubliners.org/merrion-street/",
+    "lat": 53.338145,
+    "lon": -6.253635
+  },
+  {
+    "name": "The Shelbourne Hotel",
+    "description": "story: \"Two Gallants\"<br>description: [where Lenehan stops and waits to see Corley and the girl before he begins following them]<br><br>source: \"Lenehan walked as far as the Shelbourne Hotel where he halted and waited\" (56)<br>analysis: Read more:\u00a0http://mappingdubliners.org/shelbourne-hotel/",
+    "lat": 53.338817,
+    "lon": -6.256564
+  },
+  {
+    "name": "Duke's Lawn",
+    "description": "story: \"Two Gallants\"<br>description: [where Lenehan first finds himself alone]<br>source: \"His gaiety seemed to forsake him and, as he came by the railings of the Duke's Lawn, he allowed his hand to run along them\" (56).<br>analysis: ",
+    "lat": 53.340124,
+    "lon": -6.252036
+  },
+  {
+    "name": "Grafton Street",
+    "description": "story: \"Two Gallants\"<br>description: [one of the streets Lenehan walks after leaving Corley and returns to after eating]<br>source: \"He walked listlessly round Stephen's Green and then down Grafton Street\" (56).<br><br>\"He turned to the left at the City Markets and walked on into Grafton Street\" (58).<br>analysis: Read more: http://mappingdubliners.org/grafton-street/",
+    "lat": 53.34389,
+    "lon": -6.259224
+  },
+  {
+    "name": "Capel Street",
+    "description": "story: \"Two Gallants\"<br>description: [where Lenehan walks after finishing his meal]<br>source: \"He paid twopence halfpenny to the slatternly girl and went out of the shop to begin his wandering again. He went into Capel Street and walked along towards the City Hall\" (58).<br>analysis: Read more:\u00a0http://mappingdubliners.org/capel-street/",
+    "lat": 53.3495907,
+    "lon": -6.2691163
+  },
+  {
+    "name": "City Hall",
+    "description": "story: \"Two Gallants\"<br>description: [one of the landmarks along Lenehan's wandering path]<br>source: \"He paid twopence halfpenny to the slatternly girl and went out of the shop to begin his wandering again. He went into Capel Street and walked along towards the City Hall\" (58)<br>analysis: ",
+    "lat": 53.344083,
+    "lon": -6.26725
+  },
+  {
+    "name": "Dame Street and George's Street",
+    "description": "story: \"Two Gallants\"<br>description: [where Lenehan meets his friends]<br>source: \"Then he turned into Dame Street. At the corner of George's Street he met two friends of his and stopped to converse with them\" (58).<br>analysis: Read more: http://mappingdubliners.org/the-corner-of-dame-and-georges-streets/",
+    "lat": 53.344153,
+    "lon": -6.264471
+  },
+  {
+    "name": "Westmoreland Street",
+    "description": "story: \"Two Gallants\"<br>description: [where one of Lenehan's friends says he saw Mac earlier]<br>source: \"One said that he had seen Mac an hour before in Westmoreland Street. At this Lenehan said that he had been with Mac the night before in Egan's. The young man who had seen Mac in Westmoreland Street asked was it true that Mac had won a bit over a billiard match. Lenehan did not know: he said that Holohan had stood them drinks in Egan's\" (58).<br>analysis: Read more: http://mappingdubliners.org/westmoreland-street/",
+    "lat": 53.345726,
+    "lon": -6.259116
+  },
+  {
+    "name": "George's Street",
+    "description": "story: \"Two Gallants\"<br>description: [where Lenehan walks after speaking to his friends]<br>source: \"He left his friends at a quarter to ten and went up George's Street. He turned to the left at the City Markets and walked on into Grafton Street\" (58).<br>analysis: ",
+    "lat": 53.343199,
+    "lon": -6.26446
+  },
+  {
+    "name": "City Markets",
+    "description": "story: \"Two Gallants\"<br>description: [where Lenehan turns off of George's Street as he makes his way back to meet Corley]<br>source: \"He turned to the left at the City Markets and walked onto Grafton Street\" (58).<br>analysis: Read more: http://mappingdubliners.org/city-markets/",
+    "lat": 53.342628,
+    "lon": -6.26395
+  },
+  {
+    "name": "Ely Place",
+    "description": "story: \"Two Gallants\"<br>description: [where Corley swerves off before allowing Lenehan to catch up]<br>source: \"They had reached the corner of Ely Place\" (60).<br>analysis: ",
+    "lat": 53.337373,
+    "lon": -6.254245
+  }
+];
+        const routeData = {
+  "name": "Two Gallants\" Route",
+  "coordinates": [
+    [
+      53.35352,
+      -6.26238
+    ],
+    [
+      53.35265,
+      -6.26139
+    ],
+    [
+      53.34721,
+      -6.25912
+    ],
+    [
+      53.34343,
+      -6.25933
+    ],
+    [
+      53.34321,
+      -6.2589
+    ],
+    [
+      53.34219,
+      -6.25452
+    ],
+    [
+      53.33878,
+      -6.25669
+    ],
+    [
+      53.33861,
+      -6.25606
+    ],
+    [
+      53.33707,
+      -6.25694
+    ],
+    [
+      53.33694,
+      -6.25653
+    ],
+    [
+      53.3386052,
+      -6.2554538
+    ],
+    [
+      53.33812,
+      -6.25355
+    ],
+    [
+      53.34041,
+      -6.25166
+    ],
+    [
+      53.33819,
+      -6.25341
+    ],
+    [
+      53.3387,
+      -6.25568
+    ],
+    [
+      53.33637,
+      -6.25735
+    ],
+    [
+      53.33767,
+      -6.26252
+    ],
+    [
+      53.33976,
+      -6.26084
+    ],
+    [
+      53.3402,
+      -6.2607
+    ],
+    [
+      53.34071,
+      -6.26077
+    ],
+    [
+      53.34263,
+      -6.25954
+    ],
+    [
+      53.34469,
+      -6.25939
+    ],
+    [
+      53.34557,
+      -6.25923
+    ],
+    [
+      53.34724,
+      -6.25922
+    ],
+    [
+      53.35251,
+      -6.26156
+    ],
+    [
+      53.35101,
+      -6.26472
+    ],
+    [
+      53.3501,
+      -6.26736
+    ],
+    [
+      53.34959,
+      -6.26922
+    ],
+    [
+      53.34475,
+      -6.26748
+    ],
+    [
+      53.34411,
+      -6.26718
+    ],
+    [
+      53.34416,
+      -6.26679
+    ],
+    [
+      53.34418,
+      -6.26611
+    ],
+    [
+      53.34419,
+      -6.26498
+    ],
+    [
+      53.34416,
+      -6.26452
+    ],
+    [
+      53.34297,
+      -6.26445
+    ],
+    [
+      53.342641,
+      -6.264482
+    ],
+    [
+      53.342507,
+      -6.263387
+    ],
+    [
+      53.342276,
+      -6.26254
+    ],
+    [
+      53.341636,
+      -6.262958
+    ],
+    [
+      53.341589,
+      -6.26299
+    ],
+    [
+      53.341437,
+      -6.263106
+    ],
+    [
+      53.34126,
+      -6.26321
+    ],
+    [
+      53.34098,
+      -6.26238
+    ],
+    [
+      53.34075,
+      -6.26096
+    ],
+    [
+      53.34064,
+      -6.26085
+    ],
+    [
+      53.34002,
+      -6.26081
+    ],
+    [
+      53.33983,
+      -6.26072
+    ],
+    [
+      53.33783,
+      -6.2524
+    ],
+    [
+      53.33779,
+      -6.25243
+    ],
+    [
+      53.3381,
+      -6.25367
+    ],
+    [
+      53.33788,
+      -6.25388
+    ]
+  ]
+};
+
+        // Initialize the Map with Dublin coordinates
+        const map = L.map('map', {
+            center: [53.345, -6.26],
+            zoom: 14,
+            zoomControl: false
+        });
+
+        // Add Zoom control at top-right
+        L.control.zoom({
+            position: 'topright'
+        }).addTo(map);
+
+        // Add CartoDB Dark Matter tile layer
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            subdomains: 'abcd',
+            maxZoom: 20
+        }).addTo(map);
+
+        const leafMarkers = [];
+        const cardElements = [];
+
+        // Build list cards and add markers to map
+        const listContainer = document.getElementById('location-list');
+
+        markersData.forEach((marker, index) => {
+            // Clean up description HTML for popup and sidebar list
+            const cleanDesc = marker.description;
+
+            // Create Sidebar Card
+            const card = document.createElement('div');
+            card.className = 'location-card';
+            card.innerHTML = `
+                <h3>${marker.name}</h3>
+                <div class="desc-preview">${cleanDesc.replace(/<[^>]*>/g, ' ')}</div>
+            `;
+            listContainer.appendChild(card);
+            cardElements.push(card);
+
+            // Custom elegant circle marker matching the palette
+            const mapMarker = L.circleMarker([marker.lat, marker.lon], {
+                radius: 8,
+                fillColor: '#e2b865',
+                color: '#ffffff',
+                weight: 1.5,
+                opacity: 0.8,
+                fillOpacity: 0.9
+            }).addTo(map);
+
+            // Add glowing hover effect on markers
+            mapMarker.on('mouseover', function(e) {
+                this.setStyle({
+                    radius: 11,
+                    fillColor: '#ffd885',
+                    weight: 2
+                });
+            });
+            mapMarker.on('mouseout', function(e) {
+                if (document.querySelector('.location-card.active') !== card) {
+                    this.setStyle({
+                        radius: 8,
+                        fillColor: '#e2b865',
+                        weight: 1.5
+                    });
+                }
+            });
+
+            // Bind Popup
+            const popupContent = `
+                <div class="popup-title">${marker.name}</div>
+                <div class="popup-desc">${marker.description}</div>
+                <div class="popup-meta">James Joyce's Dubliners &bull; Two Gallants</div>
+            `;
+            mapMarker.bindPopup(popupContent, {
+                maxWidth: 320,
+                minWidth: 260
+            });
+
+            leafMarkers.push(mapMarker);
+
+            // Interaction: Card click zooms to marker and opens popup
+            card.addEventListener('click', () => {
+                // Highlight active card
+                document.querySelectorAll('.location-card').forEach(c => c.classList.remove('active'));
+                card.classList.add('active');
+
+                // Zoom and open popup
+                map.setView([marker.lat, marker.lon], 16, {
+                    animate: true,
+                    duration: 1.2
+                });
+                setTimeout(() => {
+                    mapMarker.openPopup();
+                }, 600);
+            });
+
+            // Interaction: Marker click updates sidebar selection
+            mapMarker.on('click', () => {
+                document.querySelectorAll('.location-card').forEach(c => c.classList.remove('active'));
+                card.classList.add('active');
+                card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
+        });
+
+        // Draw the route line if available
+        if (routeData && routeData.coordinates && routeData.coordinates.length > 0) {
+            const routeLine = L.polyline(routeData.coordinates, {
+                color: '#e2b865',
+                weight: 3.5,
+                opacity: 0.7,
+                dashArray: '8, 8',
+                lineJoin: 'round'
+            }).addTo(map);
+
+            // Fit map to include both route and markers nicely
+            map.fitBounds(routeLine.getBounds(), {
+                padding: [50, 50]
+            });
+        } else if (leafMarkers.length > 0) {
+            const group = new L.featureGroup(leafMarkers);
+            map.fitBounds(group.getBounds(), {
+                padding: [50, 50]
+            });
+        }
+    </script>
+</body>
+</html>
